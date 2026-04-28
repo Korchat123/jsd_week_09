@@ -1,15 +1,35 @@
 import { useParams } from "react-router-dom";
 
 import { products } from "../mock-data/products";
+import { useState } from "react";
 
 export default function ProductDetail() {
   const { productId } = useParams();
-
+  const [cartArray,setCart]=useState([]);
   const product = products.find((p) => p.id === productId);
+
+  const carthandler=(productAdded)=>{
+   const incart= cartArray.find(incart=>incart.id===productAdded.id)
+  
+  
+   if(!incart){
+    setCart([...cartArray,{id:product.id,name:product.name,quantity:1}]);
+    }
+  else{
+    const index=cartArray.findIndex(element=>element.id===incart.id);
+    cartArray[index].quantity++;
+    setCart(...cartArray);
+
+  }
+  
+
+  }
+
 
   if (!product) {
     return <div>Product not found.</div>;
   }
+  
 
   return (
     <div className="p-6 bg-white rounded-md shadow-md max-w-lg">
@@ -19,6 +39,9 @@ export default function ProductDetail() {
         ${product.price.toFixed(2)}
       </p>
       <p className="text-gray-400 text-sm mt-4">Product ID: {product.id}</p>
+      <button onClick={()=>{carthandler(product)}} 
+      className="text-white bg-teal-500 px-4 py-2 rounded-md hover:bg-teal-700 transition">
+      Add TO cart</button>
     </div>
   );
 }
